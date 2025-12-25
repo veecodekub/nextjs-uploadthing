@@ -1,0 +1,21 @@
+import { db } from "@/db";
+import { fileTable } from "@/db/schema";
+import { createUploadthing, type FileRouter } from "uploadthing/next";
+
+const f = createUploadthing();
+
+export const ourFileRouter = {
+  mediaUploader: f({
+    image: { maxFileSize: "4MB" },
+    video: { maxFileSize: "1GB" },
+  }).onUploadComplete(async ({ file }) => {
+    await db.insert(fileTable).values({
+      name: file.name,
+      url: file.ufsUrl,
+      fileType: file.type,
+      fileSize: file.size,
+    });
+  }),
+} satisfies FileRouter;
+
+export type OurFileRouter = typeof ourFileRouter;
